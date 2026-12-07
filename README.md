@@ -1,5 +1,7 @@
 # AI 日报 · 卡牌
 
+在线玩：**https://capibala160.github.io/ai-daily-cards/**
+
 一个「每天开一包」的 AI 新闻收集小游戏原型。纯前端、零依赖，双击 `index.html` 就能玩。
 
 ## 玩法
