@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070a14">
+<title>AI 日报 · 卡牌</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    background: #070a14;
+    color: #e9eefc;
+    font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  button { font-family: inherit; }
+
+  /* ---------- 背景 ---------- */
+  .bg {
+    position: fixed; inset: 0; z-index: -1; overflow: hidden;
+    background: radial-gradient(60% 50% at 50% -10%, rgba(60, 90, 200, .22), transparent 70%), #070a14;
+  }
+  .orb { position: absolute; border-radius: 50%; filter: blur(80px); }
+  .o1 { width: 420px; height: 420px; background: #2b3fff; top: -120px; left: -100px; opacity: .25; }
+  .o2 { width: 380px; height: 380px; background: #8f3fff; bottom: -140px; right: -80px; opacity: .22; }
+  .o3 { width: 260px; height: 260px; background: #00c2ff; top: 40%; right: 12%; opacity: .12; }
+  .gridlines {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(120, 150, 255, .05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(120, 150, 255, .05) 1px, transparent 1px);
+    background-size: 56px 56px;
+    -webkit-mask-image: radial-gradient(70% 60% at 50% 30%, #000 30%, transparent 75%);
+    mask-image: radial-gradient(70% 60% at 50% 30%, #000 30%, transparent 75%);
+  }
+
+  /* ---------- 顶栏 ---------- */
+  header {
+    max-width: 1100px; margin: 0 auto; padding: 24px 22px 8px;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 14px; flex-wrap: wrap;
+  }
+  .brand { font-size: 21px; font-weight: 800; letter-spacing: .5px; }
+  .brand em {
+    font-style: normal;
+    background: linear-gradient(92deg, #7c6bff, #3ec9ff);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  nav {
+    display: flex; gap: 2px; padding: 4px; border-radius: 999px;
+    background: rgba(255, 255, 255, .05);
+    border: 1px solid rgba(255, 255, 255, .09);
+    backdrop-filter: blur(8px);
+  }
+  nav button {
+    border: 0; background: transparent; color: #9fb0cf;
+    font-size: 13.5px; font-weight: 600; padding: 8px 18px;
+    border-radius: 999px; cursor: pointer; transition: .2s;
+  }
+  nav button.active {
+    color: #fff;
+    background: linear-gradient(135deg, #5a6cff, #2eb9ff);
+    box-shadow: 0 4px 16px rgba(60, 110, 255, .4);
+  }
+
+  /* ---------- 主体 ---------- */
+  main { max-width: 1100px; margin: 0 auto; padding: 10px 22px 80px; }
+
+  .today-head { text-align: center; padding: 26px 0 8px; }
+  .date-chip {
+    display: inline-block; font-size: 12px; letter-spacing: .6px;
+    color: #9fb5dd; background: rgba(120, 150, 255, .1);
+    border: 1px solid rgba(120, 150, 255, .22);
+    padding: 5px 14px; border-radius: 999px;
+  }
+  .today-head h1 { font-size: 38px; margin: 16px 0 8px; letter-spacing: 1px; font-weight: 800; }
+  .sub { color: #8a9cbd; font-size: 14px; margin: 0 0 22px; }
+  .stats-row { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+  .stat {
+    background: rgba(255, 255, 255, .045);
+    border: 1px solid rgba(255, 255, 255, .08);
+    border-radius: 14px; padding: 10px 22px; min-width: 96px;
+  }
+  .stat b {
+    display: block; font-size: 22px; line-height: 1.1;
+    background: linear-gradient(180deg, #fff, #9fc3ff);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .stat span { font-size: 11px; color: #7f90b0; letter-spacing: .5px; }
+
+  /* ---------- 卡包 ---------- */
+  #packStage { min-height: 420px; }
+  .pack-scene {
+    display: flex; flex-direction: column; align-items: center;
+    gap: 28px; padding: 48px 0 20px;
+  }
+  .pack { position: relative; width: 210px; aspect-ratio: 3 / 4.2; cursor: pointer; }
+  .pack-layer {
+    position: absolute; inset: 0; border-radius: 16px;
+    background: #121a2e; border: 1px solid rgba(140, 160, 255, .25);
+  }
+  .l1 { transform: rotate(-5deg) translate(-10px, 4px); }
+  .l2 { transform: rotate(4deg) translate(10px, 2px); }
+  .l3 { transform: rotate(-1.5deg); background: #16203a; }
+  .pack-face {
+    position: absolute; inset: 0; border-radius: 16px;
+    background:
+      radial-gradient(120% 80% at 50% 0%, rgba(130, 160, 255, .28), transparent 60%),
+      linear-gradient(165deg, #1b2444, #0d1224 70%);
+    border: 1.5px solid rgba(150, 175, 255, .55);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, .55), 0 0 40px rgba(80, 120, 255, .25);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+    transition: transform .3s;
+  }
+  .pack:hover .pack-face { transform: translateY(-6px) rotate(-1deg); }
+  .pack-brand {
+    font-size: 46px; font-weight: 900; letter-spacing: 2px;
+    background: linear-gradient(135deg, #a99bff, #4fd6ff);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .pack-title { font-size: 17px; font-weight: 700; letter-spacing: 2px; }
+  .pack-sub { font-size: 11px; color: #8ea1c5; letter-spacing: 1px; }
+  .pack.opening { animation: packOpen .5s cubic-bezier(.4, 0, .2, 1) forwards; }
+  @keyframes packOpen {
+    0%   { transform: scale(1); }
+    40%  { transform: scale(1.08) rotate(-2deg); }
+    100% { transform: scale(.55) translateY(-40px); opacity: 0; filter: blur(4px); }
+  }
+  .hint { color: #7e90b2; font-size: 12.5px; margin: 0; letter-spacing: .4px; }
+  .flip-hint { text-align: center; margin-top: 22px; }
+
+  /* ---------- 按钮 ---------- */
+  .btn {
+    border: 0; border-radius: 14px; padding: 13px 26px;
+    font-size: 14.5px; font-weight: 700; cursor: pointer;
+    letter-spacing: .5px; transition: transform .15s, box-shadow .2s;
+  }
+  .btn:active { transform: scale(.97); }
+  .btn.primary {
+    color: #fff;
+    background: linear-gradient(135deg, #5b6cff, #2eb9ff);
+    box-shadow: 0 12px 32px rgba(50, 110, 255, .4);
+  }
+  .btn.ghost {
+    color: #cfdcf5; background: rgba(255, 255, 255, .06);
+    border: 1px solid rgba(255, 255, 255, .15);
+  }
+  .btn:disabled { opacity: .6; cursor: default; }
+  .link-btn {
+    background: none; border: 0; color: #7f90b2; font-size: 12px;
+    text-decoration: underline; text-underline-offset: 3px; cursor: pointer; padding: 6px;
+  }
+  .link-btn.danger { color: #b97a8a; }
+
+  /* ---------- 卡牌 ---------- */
+  .grid {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px; max-width: 780px; margin: 24px auto 0;
+  }
+  .card-slot { position: relative; perspective: 1200px; animation: rise .5s cubic-bezier(.2, .8, .2, 1) both; }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(24px) scale(.96); }
+    to   { opacity: 1; transform: none; }
+  }
+  .card-flip {
+    display: block; width: 100%; aspect-ratio: 3 / 4.2; position: relative;
+    color: #e9eefc;
+    background: none; border: 0; padding: 0; cursor: pointer;
+    transform-style: preserve-3d;
+    transition: transform .65s cubic-bezier(.2, .75, .25, 1);
+  }
+  .card-flip.flipped { transform: rotateY(180deg); }
+  .card-face {
+    position: absolute; inset: 0; border-radius: 16px; overflow: hidden;
+    backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  }
+  .card-back {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+    background:
+      radial-gradient(circle at 50% 32%, rgba(110, 140, 255, .32), transparent 55%),
+      repeating-linear-gradient(45deg, rgba(255, 255, 255, .035) 0 2px, transparent 2px 9px),
+      linear-gradient(160deg, #192142, #0b1020);
+    border: 1px solid rgba(140, 160, 255, .38);
+    box-shadow: 0 14px 40px rgba(0, 0, 0, .5), inset 0 0 0 1px rgba(255, 255, 255, .03);
+  }
+  .back-logo {
+    font-size: 40px; font-weight: 900; letter-spacing: 2px;
+    background: linear-gradient(135deg, #9c8bff, #3fd4ff);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .back-sub { font-size: 9px; letter-spacing: 3px; color: #6f83ad; }
+  .back-ring {
+    position: absolute; width: 64%; aspect-ratio: 1; border-radius: 50%;
+    border: 1px dashed rgba(150, 175, 255, .25);
+  }
+  .card-front {
+    transform: rotateY(180deg);
+    display: flex; flex-direction: column;
+    padding: 13px 13px 11px;
+    border: 1.5px solid var(--rc, #4da3ff);
+    background:
+      radial-gradient(120% 80% at 50% 0%, rgba(255, 255, 255, .08), transparent 55%),
+      linear-gradient(168deg, #151d33, #0b0f1d 72%);
+    box-shadow: 0 14px 40px rgba(0, 0, 0, .55), 0 0 26px var(--rg, rgba(77, 163, 255, .28)), inset 0 0 50px rgba(255, 255, 255, .02);
+  }
+  .r-SSR { border-width: 2px; animation: ssrPulse 3s ease-in-out infinite; }
+  @keyframes ssrPulse {
+    0%, 100% { box-shadow: 0 14px 40px rgba(0, 0, 0, .55), 0 0 22px var(--rg); }
+    50%      { box-shadow: 0 14px 40px rgba(0, 0, 0, .55), 0 0 42px var(--rg); }
+  }
+  .holo {
+    position: absolute; inset: -30%; pointer-events: none; opacity: 0;
+    background: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, .16) 47%, rgba(170, 210, 255, .22) 51%, transparent 62%);
+    transform: translateX(-70%) rotate(5deg);
+  }
+  .r-SR .holo, .r-SSR .holo { opacity: 1; animation: sheen 4.6s ease-in-out infinite; }
+  @keyframes sheen {
+    0%, 55% { transform: translateX(-85%) rotate(5deg); }
+    85%, 100% { transform: translateX(85%) rotate(5deg); }
+  }
+  .card-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .rarity {
+    font-size: 9.5px; font-weight: 800; letter-spacing: 1px;
+    color: #08101f; background: var(--rc); padding: 2.5px 8px; border-radius: 999px;
+  }
+  .cat {
+    font-size: 9px; color: #93a5c6; border: 1px solid rgba(255, 255, 255, .13);
+    padding: 2px 7px; border-radius: 999px; white-space: nowrap;
+    overflow: hidden; text-overflow: ellipsis; max-width: 58%;
+  }
+  .sigil {
+    flex: 1; display: flex; align-items: center; justify-content: center;
+    font-size: 54px; line-height: 1; margin: 4px 0 2px;
+    filter: drop-shadow(0 6px 20px var(--rg));
+  }
+  .c-title {
+    font-size: 16px; line-height: 1.28; font-weight: 800; margin: 0;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .c-meta { font-size: 10px; color: #8ea1c1; margin-top: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .c-num {
+    font-size: 12.5px; font-weight: 800; color: var(--rc);
+    margin-top: 9px; padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, .09);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .c-why {
+    font-size: 10.5px; line-height: 1.5; color: #b6c4dd; margin: 6px 0 0;
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .c-id { font-size: 8.5px; letter-spacing: 1.2px; color: #5b6b8c; text-align: right; margin-top: 6px; }
+
+  /* 静态卡（卡册 / 弹窗） */
+  .card-static { position: relative; width: 100%; aspect-ratio: 3 / 4.2; }
+  .card-static .card-front { transform: none; }
+  .mystery { filter: saturate(.5); }
+  .mystery-q {
+    flex: 1; display: flex; align-items: center; justify-content: center;
+    font-size: 52px; font-weight: 900; color: rgba(255, 255, 255, .14);
+  }
+  .mystery .c-meta { text-align: center; }
+
+  /* ---------- 战报条 ---------- */
+  .summary {
+    margin: 30px auto 0; max-width: 680px;
+    background: rgba(255, 255, 255, .045);
+    border: 1px solid rgba(255, 255, 255, .1);
+    border-radius: 18px; padding: 18px 22px;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 14px; flex-wrap: wrap;
+    opacity: 0; transform: translateY(10px); transition: .35s;
+    backdrop-filter: blur(10px);
+  }
+  .summary.show { opacity: 1; transform: none; }
+  .summary-text { font-size: 14px; color: #c7d4ec; }
+  .summary-text b { color: #fff; font-size: 17px; }
+  .summary-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+  /* ---------- 卡册 ---------- */
+  .coll-head { padding: 30px 0 10px; text-align: center; }
+  .coll-head h1 { font-size: 34px; margin: 0 0 6px; }
+  .progress {
+    height: 10px; border-radius: 999px; background: rgba(255, 255, 255, .06);
+    overflow: hidden; max-width: 460px; margin: 16px auto 8px;
+    border: 1px solid rgba(255, 255, 255, .08);
+  }
+  .progress i {
+    display: block; height: 100%; width: 0; border-radius: 999px;
+    background: linear-gradient(90deg, #6a5cff, #32c8ff);
+    transition: width .6s ease;
+  }
+  .coll-meta { color: #8fa1c2; font-size: 12.5px; margin-bottom: 18px; }
+  .coll-meta b { color: #dfe8fb; }
+  .dot { margin: 0 8px; color: #4e5c78; }
+  .chips { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-bottom: 22px; }
+  .chip {
+    border: 1px solid rgba(255, 255, 255, .12); background: rgba(255, 255, 255, .04);
+    color: #9fb0cf; font-size: 12.5px; padding: 7px 18px; border-radius: 999px;
+    cursor: pointer; transition: .2s;
+  }
+  .chip.active {
+    color: #fff; background: linear-gradient(135deg, #5b6cff, #2eb9ff); border-color: transparent;
+  }
+  .coll-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+  .coll-slot { position: relative; transition: transform .18s; }
+  .coll-slot[data-open] { cursor: pointer; }
+  .coll-slot[data-open]:hover { transform: translateY(-4px); }
+  .locked { opacity: .65; }
+  .coll-footer { text-align: center; margin-top: 36px; }
+  .empty { grid-column: 1 / -1; text-align: center; color: #7c8dae; padding: 40px 0; }
+
+  /* ---------- 弹窗 ---------- */
+  .modal {
+    position: fixed; inset: 0; z-index: 60;
+    display: flex; align-items: center; justify-content: center; padding: 24px;
+    background: rgba(4, 7, 15, .78); backdrop-filter: blur(10px);
+    opacity: 0; pointer-events: none; transition: opacity .25s;
+  }
+  .modal.open { opacity: 1; pointer-events: auto; }
+  .modal-card { width: min(330px, 84vw); }
+  .modal-close {
+    position: absolute; top: 18px; right: 18px; width: 40px; height: 40px;
+    border-radius: 50%; border: 1px solid rgba(255, 255, 255, .18);
+    background: rgba(255, 255, 255, .06); color: #cfd9ee;
+    font-size: 16px; cursor: pointer;
+  }
+
+  /* ---------- 提示 ---------- */
+  .toast {
+    position: fixed; left: 50%; bottom: 34px; z-index: 70;
+    transform: translate(-50%, 20px);
+    background: rgba(20, 28, 48, .92);
+    border: 1px solid rgba(120, 150, 255, .35);
+    color: #e6eeff; font-size: 13px; padding: 11px 22px; border-radius: 999px;
+    opacity: 0; pointer-events: none; transition: .3s;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .4);
+    max-width: 86vw; text-align: center;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  /* ---------- 响应式 ---------- */
+  @media (max-width: 820px) {
+    .coll-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (max-width: 720px) {
+    .today-head h1 { font-size: 30px; }
+    .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 18px; }
+    .coll-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .card-front { padding: 10px 10px 8px; border-radius: 13px; }
+    .card-face { border-radius: 13px; }
+    .sigil { font-size: 34px; margin: 2px 0; }
+    .c-title { font-size: 12.5px; }
+    .c-meta { font-size: 8.5px; }
+    .c-num { font-size: 10px; margin-top: 6px; padding-top: 6px; }
+    .c-why { font-size: 8.5px; }
+    .c-id { font-size: 7.5px; }
+    .rarity { font-size: 8px; padding: 2px 6px; }
+    .cat { font-size: 8px; padding: 1.5px 5px; }
+    .stat { min-width: 82px; padding: 8px 16px; }
+    .stat b { font-size: 18px; }
+    .summary { justify-content: center; text-align: center; }
+  }
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true">
+  <i class="orb o1"></i><i class="orb o2"></i><i class="orb o3"></i>
+  <div class="gridlines"></div>
+</div>
+
+<header>
+  <div class="brand">AI 日报 <em>卡牌</em></div>
+  <nav>
+    <button data-tab="today" class="active" type="button">今日卡包</button>
+    <button data-tab="collection" type="button">卡册</button>
+  </nav>
+</header>
+
+<main>
+  <section id="tab-today">
+    <div class="today-head">
+      <div class="date-chip" id="dateChip">—</div>
+      <h1>今日卡包</h1>
+      <p class="sub">把每天的 AI 大事，收进卡册。</p>
+      <div class="stats-row">
+        <div class="stat"><b id="statStreak">0</b><span>连续抽卡</span></div>
+        <div class="stat"><b id="statOwned">0</b><span>已收集</span></div>
+        <div class="stat"><b id="statTotal">0</b><span>卡池总数</span></div>
+      </div>
+    </div>
+
+    <div id="packStage"></div>
+
+    <div class="summary" id="summaryBar" hidden>
+      <div class="summary-text" id="summaryText"></div>
+      <div class="summary-actions">
+        <button class="btn primary" id="shareBtn" type="button">生成战报图</button>
+        <button class="btn ghost" id="copyBtn" type="button">复制文案</button>
+        <button class="link-btn" id="redrawBtn" type="button">重抽（演示）</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-collection" hidden>
+    <div class="coll-head">
+      <h1>卡册</h1>
+      <p class="sub">收集进度</p>
+      <div class="progress"><i id="collProgress"></i></div>
+      <div class="coll-meta">
+        <span id="collText">0 / 0</span>
+        <span class="dot">·</span>
+        <span>最佳连续 <b id="collBest">0</b> 天</span>
+      </div>
+      <div class="chips">
+        <button class="chip active" data-filter="all" type="button">全部</button>
+        <button class="chip" data-filter="owned" type="button">已收集</button>
+        <button class="chip" data-filter="locked" type="button">未收集</button>
+      </div>
+    </div>
+    <div class="coll-grid" id="collGrid"></div>
+    <div class="coll-footer">
+      <button class="link-btn danger" id="clearBtn" type="button">清空收集记录</button>
+    </div>
+  </section>
+</main>
+
+<div class="modal" id="detailModal" aria-hidden="true">
+  <button class="modal-close" id="modalClose" type="button" aria-label="关闭">✕</button>
+  <div class="card-static modal-card" id="modalCard"></div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="cards.js"></script>
+<script>
+(() => {
+  'use strict';
+
+  const DECK = window.AI_DAILY_DECK;
+  if (!DECK || !Array.isArray(DECK.cards) || !DECK.cards.length) {
+    document.body.innerHTML = '<p style="padding:40px;color:#f99">缺少 cards.js 数据</p>';
+    return;
+  }
+
+  /* ---------- 基础 ---------- */
+  const $ = s => document.querySelector(s);
+  const $$ = s => Array.from(document.querySelectorAll(s));
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, m => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[m]));
+
+  const RARITY = {
+    N:   { color: '#9aa6bd', glow: 'rgba(154,166,189,.25)' },
+    R:   { color: '#4da3ff', glow: 'rgba(77,163,255,.28)' },
+    SR:  { color: '#b06bff', glow: 'rgba(176,107,255,.35)' },
+    SSR: { color: '#ffb43a', glow: 'rgba(255,180,58,.42)' }
+  };
+
+  const CAT_ICON = {
+    '模型发布': '🚀',
+    '开源': '🔓',
+    '政策': '📜',
+    '应用': '🤖',
+    '硬件': '⚡',
+    '事件': '🎭',
+    '具身智能': '🦾',
+    '多模态': '🎬',
+    '研究': '🧪',
+    '融资': '💰'
+  };
+
+  /* ---------- 本地存储 ---------- */
+  const NS = 'aidaily.';
+  const store = {
+    get(k, d) {
+      try {
+        const raw = localStorage.getItem(NS + k);
+        return raw == null ? d : JSON.parse(raw);
+      } catch (e) { return d; }
+    },
+    set(k, v) {
+      try { localStorage.setItem(NS + k, JSON.stringify(v)); } catch (e) {}
+    },
+    del(k) {
+      try { localStorage.removeItem(NS + k); } catch (e) {}
+    }
+  };
+
+  /* ---------- 状态 ---------- */
+  const ALL = DECK.cards.slice();
+  const byId = Object.fromEntries(ALL.map(c => [c.id, c]));
+  const TODAY_IDS = [...new Set(
+    (DECK.today && DECK.today.length ? DECK.today : ALL.slice(0, 6).map(c => c.id))
+      .filter(id => byId[id])
+  )];
+
+  let collection = new Set(store.get('collection', []));
+  let streak = Number(store.get('streak', 0)) || 0;
+  let bestStreak = Number(store.get('bestStreak', 0)) || 0;
+  let lastDraw = store.get('lastDraw', null);
+
+  let flippedNow = new Set();
+  let currentIds = [];
+  let currentFilter = 'all';
+
+  const pad = n => String(n).padStart(2, '0');
+  const fmt = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  const todayStr = () => fmt(new Date());
+
+  /* ---------- 卡面 ---------- */
+  function frontHTML(c) {
+    const r = RARITY[c.rarity] || RARITY.R;
+    const icon = CAT_ICON[c.category] || '✨';
+    return `<div class="card-face card-front r-${esc(c.rarity)}" style="--rc:${r.color};--rg:${r.glow}">
+      <div class="holo"></div>
+      <div class="card-top">
+        <span class="rarity">${esc(c.rarity)}</span>
+        <span class="cat">${icon} ${esc(c.category)}</span>
+      </div>
+      <div class="sigil">${icon}</div>
+      <h3 class="c-title">${esc(c.title)}</h3>
+      <div class="c-meta">${esc(c.faction)} · ${esc(c.date)}</div>
+      <div class="c-num">${esc(c.number)}</div>
+      <p class="c-why">${esc(c.why)}</p>
+      <div class="c-id">NO.${esc(String(c.id).replace(/^h/i, ''))}</div>
+    </div>`;
+  }
+
+  function mysteryHTML(c) {
+    const r = RARITY[c.rarity] || RARITY.R;
+    return `<div class="card-face card-front mystery r-${esc(c.rarity)}" style="--rc:${r.color};--rg:${r.glow}">
+      <div class="card-top">
+        <span class="rarity">${esc(c.rarity)}</span>
+        <span class="cat">???</span>
+      </div>
+      <div class="mystery-q">?</div>
+      <div class="c-meta">${esc(c.faction)}</div>
+      <div class="c-id">未收集</div>
+    </div>`;
+  }
+
+  /* ---------- 今日卡包 ---------- */
+  function renderPack() {
+    const stage = $('#packStage');
+    stage.innerHTML = `
+      <div class="pack-scene">
+        <div class="pack" id="packStack">
+          <div class="pack-layer l1"></div>
+          <div class="pack-layer l2"></div>
+          <div class="pack-layer l3"></div>
+          <div class="pack-face">
+            <div class="pack-brand">AI</div>
+            <div class="pack-title">今日卡包</div>
+            <div class="pack-sub">${esc(DECK.date)} · ${TODAY_IDS.length} 张</div>
+          </div>
+        </div>
+        <button class="btn primary" id="openBtn" type="button">开启今日卡包</button>
+        <p class="hint">连续 ${streak} 天 · 每天开一包</p>
+      </div>`;
+    $('#openBtn').addEventListener('click', openPack);
+  }
+
+  function openPack() {
+    const btn = $('#openBtn');
+    if (!btn || btn.disabled) return;
+    btn.disabled = true;
+    btn.textContent = '开包中…';
+
+    const pack = $('#packStack');
+    if (pack) pack.classList.add('opening');
+
+    const t = todayStr();
+    if (lastDraw !== t) {
+      const y = new Date();
+      y.setDate(y.getDate() - 1);
+      streak = lastDraw === fmt(y) ? streak + 1 : 1;
+      bestStreak = Math.max(bestStreak, streak);
+      lastDraw = t;
+      store.set('streak', streak);
+      store.set('bestStreak', bestStreak);
+      store.set('lastDraw', lastDraw);
+    }
+
+    let newCount = 0;
+    TODAY_IDS.forEach(id => {
+      if (!collection.has(id)) { collection.add(id); newCount++; }
+    });
+    store.set('collection', Array.from(collection));
+    store.set('drawnFor', t);
+    store.set('drawnIds', TODAY_IDS);
+    store.set('newCount', newCount);
+    updateStats();
+
+    setTimeout(() => renderRevealed(TODAY_IDS, true, newCount), 480);
+  }
+
+  function renderRevealed(ids, faceDown, newCount) {
+    currentIds = ids;
+    flippedNow = new Set();
+    const stage = $('#packStage');
+    stage.innerHTML = `<div class="grid" id="cardGrid"></div>` +
+      (faceDown ? '<p class="hint flip-hint">点击卡牌翻开 · 全部翻开后生成战报</p>' : '');
+
+    const grid = $('#cardGrid');
+    ids.forEach((id, i) => {
+      const c = byId[id];
+      if (!c) return;
+      const slot = document.createElement('div');
+      slot.className = 'card-slot';
+      slot.style.animationDelay = (i * 70) + 'ms';
+      slot.innerHTML = `
+        <button class="card-flip ${faceDown ? '' : 'flipped'}" data-id="${esc(id)}" type="button" aria-label="卡牌：${esc(c.title)}">
+          <div class="card-face card-back">
+            <div class="back-ring"></div>
+            <div class="back-logo">AI</div>
+            <div class="back-sub">DAILY CARD</div>
+          </div>
+          ${frontHTML(c)}
+        </button>`;
+      if (!faceDown) {
+        slot.querySelector('.card-flip').style.transition = 'none';
+        flippedNow.add(id);
+      }
+      grid.appendChild(slot);
+    });
+
+    if (faceDown) hideSummary();
+    else showSummary(newCount);
+  }
+
+  function renderDrawn() {
+    const ids = (store.get('drawnIds', TODAY_IDS) || TODAY_IDS).filter(id => byId[id]);
+    renderRevealed(ids.length ? ids : TODAY_IDS, false, Number(store.get('newCount', 0)) || 0);
+  }
+
+  function renderToday() {
+    if (store.get('drawnFor', null) === todayStr()) renderDrawn();
+    else { hideSummary(); renderPack(); }
+  }
+
+  function showSummary(newCount) {
+    const bar = $('#summaryBar');
+    bar.hidden = false;
+    requestAnimationFrame(() => bar.classList.add('show'));
+    $('#summaryText').innerHTML =
+      `今日收集 <b>${TODAY_IDS.length}</b> 张 · 新卡 <b>${newCount}</b> 张`;
+  }
+
+  function hideSummary() {
+    const bar = $('#summaryBar');
+    bar.classList.remove('show');
+    bar.hidden = true;
+  }
+
+  function updateStats() {
+    $('#statStreak').textContent = streak;
+    $('#statOwned').textContent = collection.size;
+    $('#statTotal').textContent = ALL.length;
+  }
+
+  /* ---------- 卡册 ---------- */
+  function renderCollection() {
+    const total = ALL.length;
+    const owned = ALL.filter(c => collection.has(c.id)).length;
+    $('#collText').textContent = owned + ' / ' + total;
+    $('#collProgress').style.width = (total ? (owned / total * 100) : 0) + '%';
+    $('#collBest').textContent = bestStreak;
+
+    const list = ALL.filter(c =>
+      currentFilter === 'all' ? true :
+      currentFilter === 'owned' ? collection.has(c.id) : !collection.has(c.id)
+    );
+
+    const grid = $('#collGrid');
+    if (!list.length) {
+      grid.innerHTML = '<p class="empty">这里还没有卡，去开今天的卡包吧。</p>';
+      return;
+    }
+
+    grid.innerHTML = list.map(c => {
+      const has = collection.has(c.id);
+      return `<div class="coll-slot ${has ? '' : 'locked'}" ${has ? `data-open="${esc(c.id)}" role="button" tabindex="0"` : ''}>
+        <div class="card-static">${has ? frontHTML(c) : mysteryHTML(c)}</div>
+      </div>`;
+    }).join('');
+  }
+
+  function openDetail(id) {
+    const c = byId[id];
+    if (!c) return;
+    $('#modalCard').innerHTML = frontHTML(c);
+    const m = $('#detailModal');
+    m.classList.add('open');
+    m.setAttribute('aria-hidden', 'false');
+  }
+
+  function closeModal() {
+    const m = $('#detailModal');
+    m.classList.remove('open');
+    m.setAttribute('aria-hidden', 'true');
+  }
+
+  /* ---------- 战报图 ---------- */
+  function rr(ctx, x, y, w, h, r) {
+    const rad = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rad, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rad);
+    ctx.arcTo(x + w, y + h, x, y + h, rad);
+    ctx.arcTo(x, y + h, x, y, rad);
+    ctx.arcTo(x, y, x + w, y, rad);
+    ctx.closePath();
+  }
+
+  function wrapText(ctx, text, px, py, maxW, lh, maxLines) {
+    const chars = Array.from(String(text));
+    const lines = [];
+    let line = '';
+    for (let i = 0; i < chars.length; i++) {
+      const test = line + chars[i];
+      if (ctx.measureText(test).width > maxW && line) {
+        lines.push(line);
+        line = chars[i];
+        if (lines.length === maxLines) break;
+      } else {
+        line = test;
+      }
+    }
+    if (lines.length < maxLines && line) lines.push(line);
+    if (!lines.length) return;
+    const consumed = lines.join('').length;
+    if (consumed < chars.length) {
+      let last = lines[lines.length - 1] || '';
+      while (last.length && ctx.measureText(last + '…').width > maxW) last = last.slice(0, -1);
+      lines[lines.length - 1] = last + '…';
+    }
+    lines.slice(0, maxLines).forEach((l, i) => ctx.fillText(l, px, py + i * lh));
+  }
+
+  function drawTile(x, c, px, py, w, h) {
+    const r = RARITY[c.rarity] || RARITY.R;
+    rr(x, px, py, w, h, 18);
+    x.fillStyle = '#101829';
+    x.fill();
+    x.lineWidth = 2;
+    x.strokeStyle = r.color;
+    x.stroke();
+
+    x.save();
+    rr(x, px, py, w, h, 18);
+    x.clip();
+    const gg = x.createLinearGradient(px, py, px, py + h);
+    gg.addColorStop(0, r.glow);
+    gg.addColorStop(.55, 'rgba(0,0,0,0)');
+    x.fillStyle = gg;
+    x.fillRect(px, py, w, h);
+    x.restore();
+
+    x.textAlign = 'left';
+    x.textBaseline = 'alphabetic';
+
+    x.fillStyle = r.color;
+    x.font = '800 24px "Microsoft YaHei","PingFang SC",sans-serif';
+    x.fillText(c.rarity, px + 20, py + 38);
+
+    x.fillStyle = '#8798b8';
+    x.font = '400 19px "Microsoft YaHei","PingFang SC",sans-serif';
+    x.textAlign = 'right';
+    x.fillText(c.category, px + w - 20, py + 38);
+    x.textAlign = 'left';
+
+    x.fillStyle = '#eef3ff';
+    x.font = '700 27px "Microsoft YaHei","PingFang SC",sans-serif';
+    wrapText(x, c.title, px + 20, py + 82, w - 40, 33, 2);
+
+    x.fillStyle = '#8294b5';
+    x.font = '400 19px "Microsoft YaHei","PingFang SC",sans-serif';
+    x.fillText(c.faction + ' · ' + c.date, px + 20, py + 162, w - 40);
+
+    x.fillStyle = r.color;
+    x.font = '700 22px "Microsoft YaHei","PingFang SC",sans-serif';
+    x.fillText(c.number, px + 20, py + 202, w - 40);
+
+    x.fillStyle = '#54647f';
+    x.font = '400 16px "Microsoft YaHei","PingFang SC",sans-serif';
+    x.textAlign = 'right';
+    x.fillText('NO.' + String(c.id).replace(/^h/i, ''), px + w - 20, py + h - 18);
+    x.textAlign = 'left';
+  }
+
+  function buildShareCanvas() {
+    const W = 900, H = 1200;
+    const cv = document.createElement('canvas');
+    cv.width = W; cv.height = H;
+    const x = cv.getContext('2d');
+    const FAMILY = '"Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif';
+
+    const bg = x.createLinearGradient(0, 0, W, H);
+    bg.addColorStop(0, '#0a0f1e');
+    bg.addColorStop(.55, '#0c1324');
+    bg.addColorStop(1, '#070a14');
+    x.fillStyle = bg;
+    x.fillRect(0, 0, W, H);
+
+    const g1 = x.createRadialGradient(760, 80, 0, 760, 80, 620);
+    g1.addColorStop(0, 'rgba(80,120,255,.28)');
+    g1.addColorStop(1, 'rgba(80,120,255,0)');
+    x.fillStyle = g1;
+    x.fillRect(0, 0, W, H);
+
+    const g2 = x.createRadialGradient(120, 1040, 0, 120, 1040, 560);
+    g2.addColorStop(0, 'rgba(150,80,255,.20)');
+    g2.addColorStop(1, 'rgba(150,80,255,0)');
+    x.fillStyle = g2;
+    x.fillRect(0, 0, W, H);
+
+    x.textBaseline = 'alphabetic';
+    x.textAlign = 'left';
+    x.fillStyle = '#f2f6ff';
+    x.font = '800 52px ' + FAMILY;
+    x.fillText('AI 日报 · 今日抽卡', 56, 112);
+
+    x.fillStyle = '#8fa2c4';
+    x.font = '400 25px ' + FAMILY;
+    x.fillText(DECK.date + ' · ' + DECK.edition, 56, 160);
+
+    x.fillStyle = '#c8d6f0';
+    x.font = '600 24px ' + FAMILY;
+    x.fillText('收集 ' + collection.size + '/' + ALL.length + '  ·  连续 ' + streak + ' 天', 56, 206);
+
+    const ids = (store.get('drawnIds', TODAY_IDS) || TODAY_IDS).filter(id => byId[id]);
+    const cols = 2, tw = 372, th = 248, gap = 24, sx = 56, sy = 240;
+    ids.forEach((id, i) => {
+      const c = byId[id];
+      const cx = sx + (i % cols) * (tw + gap);
+      const cy = sy + Math.floor(i / cols) * (th + gap);
+      drawTile(x, c, cx, cy, tw, th);
+    });
+
+    const rows = Math.max(1, Math.ceil(ids.length / cols));
+    const fy = Math.max(sy + rows * (th + gap) + 26, 1080);
+    x.strokeStyle = 'rgba(255,255,255,.12)';
+    x.beginPath();
+    x.moveTo(56, fy);
+    x.lineTo(W - 56, fy);
+    x.stroke();
+
+    x.fillStyle = '#6f80a3';
+    x.font = '400 22px ' + FAMILY;
+    x.fillText('把每天的 AI 大事，收进卡册。', 56, fy + 44);
+    x.textAlign = 'right';
+    x.fillText('AI 日报 · 卡牌', W - 56, fy + 44);
+    x.textAlign = 'left';
+
+    return cv;
+  }
+
+  function downloadShare() {
+    const cv = buildShareCanvas();
+    const a = document.createElement('a');
+    a.download = 'AI日报卡牌_' + DECK.date + '.png';
+    a.href = cv.toDataURL('image/png');
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  }
+
+  function copyReport() {
+    const ids = (store.get('drawnIds', TODAY_IDS) || TODAY_IDS).filter(id => byId[id]);
+    const lines = ids.map(id => {
+      const c = byId[id];
+      return c.rarity + '｜' + c.title;
+    });
+    const text = '【AI日报 · 今日抽卡】' + DECK.date + '\n' + lines.join('\n') +
+      '\n收集进度 ' + collection.size + '/' + ALL.length + ' · 连续 ' + streak + ' 天';
+
+    const fallback = () => {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('文案已复制');
+      } catch (e) {
+        showToast('复制失败，请手动选择');
+      }
+      ta.remove();
+    };
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      try {
+        const p = navigator.clipboard.writeText(text);
+        if (p && typeof p.then === 'function') p.then(() => showToast('文案已复制'), fallback);
+        else fallback();
+      } catch (e) {
+        fallback();
+      }
+    } else {
+      fallback();
+    }
+  }
+
+  /* ---------- 提示 ---------- */
+  let toastTimer;
+  function showToast(msg) {
+    const t = $('#toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  /* ---------- 事件 ---------- */
+  $('#packStage').addEventListener('click', e => {
+    const flip = e.target.closest('.card-flip');
+    if (!flip || flip.classList.contains('flipped')) return;
+    flip.classList.add('flipped');
+    const id = flip.dataset.id;
+    flippedNow.add(id);
+
+    const c = byId[id];
+    if (c && c.rarity === 'SSR') {
+      setTimeout(() => showToast('SSR · ' + c.title), 320);
+    }
+    if (flippedNow.size >= currentIds.length) {
+      const hint = document.querySelector('.flip-hint');
+      if (hint) hint.remove();
+      showSummary(Number(store.get('newCount', 0)) || 0);
+    }
+  });
+
+  $$('nav button').forEach(b => {
+    b.addEventListener('click', () => {
+      $$('nav button').forEach(x => x.classList.toggle('active', x === b));
+      $('#tab-today').hidden = b.dataset.tab !== 'today';
+      $('#tab-collection').hidden = b.dataset.tab !== 'collection';
+      if (b.dataset.tab === 'collection') renderCollection();
+    });
+  });
+
+  $$('.chip').forEach(ch => {
+    ch.addEventListener('click', () => {
+      $$('.chip').forEach(x => x.classList.toggle('active', x === ch));
+      currentFilter = ch.dataset.filter;
+      renderCollection();
+    });
+  });
+
+  $('#collGrid').addEventListener('click', e => {
+    const slot = e.target.closest('[data-open]');
+    if (slot) openDetail(slot.dataset.open);
+  });
+
+  $('#collGrid').addEventListener('keydown', e => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const slot = e.target.closest('[data-open]');
+    if (slot) { e.preventDefault(); openDetail(slot.dataset.open); }
+  });
+
+  $('#shareBtn').addEventListener('click', () => {
+    downloadShare();
+    showToast('战报图已生成');
+  });
+
+  $('#copyBtn').addEventListener('click', copyReport);
+
+  $('#redrawBtn').addEventListener('click', () => {
+    ['drawnFor', 'drawnIds', 'newCount'].forEach(k => store.del(k));
+    renderToday();
+    updateStats();
+    showToast('演示：已重置今日卡包');
+  });
+
+  $('#clearBtn').addEventListener('click', () => {
+    if (!confirm('确定清空所有收集记录和连续天数吗？')) return;
+    ['collection', 'streak', 'bestStreak', 'lastDraw', 'drawnFor', 'drawnIds', 'newCount']
+      .forEach(k => store.del(k));
+    collection = new Set();
+    streak = 0;
+    bestStreak = 0;
+    lastDraw = null;
+    updateStats();
+    renderToday();
+    renderCollection();
+    showToast('已清空');
+  });
+
+  $('#modalClose').addEventListener('click', closeModal);
+  $('#detailModal').addEventListener('click', e => {
+    if (e.target.id === 'detailModal') closeModal();
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeModal();
+  });
+
+  /* ---------- 启动 ---------- */
+  $('#dateChip').textContent = DECK.date + ' · ' + DECK.edition;
+  updateStats();
+  renderToday();
+  renderCollection();
+})();
+</script>
+</body>
+</html>
