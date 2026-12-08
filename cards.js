@@ -19,11 +19,11 @@
    ============================================================ */
 
 window.AI_DAILY_DECK = {
-  date: "2026-12-07",
-  edition: "示例特辑 · AI 历史名场面",
-  note: "这是演示卡池。正式使用时把 date 改成当天，today 换成当日 5-6 条要闻的 id。",
+  date: "2026-12-08",
+  edition: "第 001 期 · Agent 互联日",
+  note: "每日更新：date / edition / today 换成当天，cards 只增不删。",
 
-  today: ["h01", "h03", "h05", "h09", "h12", "h16"],
+  today: ["20261208-01", "20261208-02", "20261208-03", "20261208-04", "20261208-05", "20261208-06"],
 
   cards: [
     {
@@ -205,6 +205,66 @@ window.AI_DAILY_DECK = {
       date: "2023-12-21",
       number: "照片级质感",
       why: "图像生成的审美标杆。"
+    },
+    {
+      id: "20261208-01",
+      title: "雷可扬：从多智能体到企业现场",
+      faction: "大衍千机",
+      category: "事件",
+      rarity: "N",
+      date: "2026-12-08",
+      number: "50 个 AI 买家 · 9 轮改稿",
+      why: "成都 OPC 样本：技术之外还有市场关。"
+    },
+    {
+      id: "20261208-02",
+      title: "讯飞医疗 XONE 登顶哈佛 ReXrank",
+      faction: "科大讯飞",
+      category: "研究",
+      rarity: "SR",
+      date: "2026-12-08",
+      number: "1 万例盲测 · 四项第一",
+      why: "国产医疗影像模型在国际盲测中登顶。"
+    },
+    {
+      id: "20261208-03",
+      title: "四大厂联手打通 AI Agent 互操作",
+      faction: "英伟达 · 微软 · OpenAI · Notion",
+      category: "事件",
+      rarity: "SSR",
+      date: "2026-12-08",
+      number: "4 家联手 · 1 套标准",
+      why: "Agent 的技能与插件可跨平台复用。"
+    },
+    {
+      id: "20261208-04",
+      title: "DoorDash 联手 Instinct：AI 代下单",
+      faction: "DoorDash · Instinct",
+      category: "应用",
+      rarity: "R",
+      date: "2026-12-08",
+      number: "一条短信即可下单",
+      why: "Agent 从聊天界面走进真实履约。"
+    },
+    {
+      id: "20261208-05",
+      title: "中国电信发布 285B 模型 Xing4.1",
+      faction: "中国电信",
+      category: "模型发布",
+      rarity: "SR",
+      date: "2026-12-08",
+      number: "2850 亿参数 · 170 亿激活",
+      why: "运营商级大模型杀入百万上下文赛道。"
+    },
+    {
+      id: "20261208-06",
+      title: "Suno 拟推 AI 音乐「人类参与」标签",
+      faction: "Suno",
+      category: "政策",
+      rarity: "R",
+      date: "2026-12-08",
+      number: "「人类参与」标签",
+      why: "平台开始标注 AI 音乐的创作含量。"
     }
   ]
 };
