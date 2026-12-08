@@ -53,13 +53,19 @@
   }
   .brand-credit {
     display: inline-flex; align-items: center; gap: 6px;
-    font-size: 10.5px; font-weight: 600; letter-spacing: .7px;
-    color: #86b9ff;
+    width: fit-content;
+    font-size: 11.5px; font-weight: 700; letter-spacing: .6px;
+    color: #d6eaff;
+    padding: 3px 10px 3px 8px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, rgba(0, 82, 217, .55), rgba(0, 164, 255, .28));
+    border: 1px solid rgba(90, 170, 255, .5);
+    box-shadow: 0 0 18px rgba(0, 120, 255, .28);
   }
   .brand-credit::before {
     content: ""; width: 6px; height: 6px; border-radius: 50%;
     background: linear-gradient(135deg, #0052d9, #00a4ff);
-    box-shadow: 0 0 8px rgba(0, 164, 255, .75);
+    box-shadow: 0 0 8px rgba(0, 164, 255, .85);
   }
   nav {
     display: flex; gap: 2px; padding: 4px; border-radius: 999px;
@@ -88,25 +94,28 @@
   .today-head::before {
     content: "";
     position: absolute; left: 50%; top: -26px;
-    width: min(900px, 100%); height: 230px;
+    width: min(1000px, 100%); height: 240px;
     transform: translateX(-50%);
     background:
-      radial-gradient(52% 64% at 50% 0%, rgba(0, 82, 217, .30), transparent 72%),
-      radial-gradient(36% 52% at 80% 16%, rgba(0, 164, 255, .16), transparent 70%);
+      linear-gradient(180deg, rgba(0, 82, 217, .34), transparent 72%),
+      radial-gradient(52% 64% at 50% 0%, rgba(0, 82, 217, .46), transparent 72%),
+      radial-gradient(36% 52% at 80% 16%, rgba(0, 164, 255, .28), transparent 70%);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
     pointer-events: none; z-index: -1;
   }
   .today-head::after {
     content: "腾讯云 AI 校园大使 · capibala160";
     position: absolute; left: 50%; top: 50px;
     transform: translateX(-50%);
-    font-size: clamp(14px, 2.4vw, 32px);
+    font-size: clamp(18px, 3vw, 40px);
     font-weight: 800; letter-spacing: .12em;
     color: transparent;
     background: linear-gradient(90deg,
-      rgba(130, 180, 255, 0),
-      rgba(130, 180, 255, .10) 8%,
-      rgba(130, 180, 255, .10) 92%,
-      rgba(130, 180, 255, 0));
+      rgba(120, 190, 255, 0),
+      rgba(120, 190, 255, .22) 6%,
+      rgba(120, 190, 255, .22) 94%,
+      rgba(120, 190, 255, 0));
     -webkit-background-clip: text; background-clip: text;
     white-space: nowrap; max-width: 100%; overflow: hidden;
     pointer-events: none; z-index: -1;
